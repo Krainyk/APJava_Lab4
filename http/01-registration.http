@@ -1,0 +1,42 @@
+### Register a client
+POST {{baseUrl}}/api/clients
+Content-Type: application/json
+
+{
+  "name": "Client {{$random.uuid}}",
+  "phone": "+15551234567"
+}
+
+> {%
+    client.global.set("clientId", response.body.id);
+%}
+
+### Register a car for that client
+POST {{baseUrl}}/api/cars
+Content-Type: application/json
+
+{
+  "vin": "LAB4-{{$random.uuid}}",
+  "brand": "Toyota",
+  "model": "Corolla",
+  "year": 2022,
+  "ownerId": "{{clientId}}"
+}
+
+> {%
+    client.global.set("carId", response.body.id);
+    client.global.set("carVin", response.body.vin);
+%}
+
+### Register a mechanic
+POST {{baseUrl}}/api/mechanics
+Content-Type: application/json
+
+{
+  "name": "Mechanic {{$random.uuid}}",
+  "specialization": "ENGINE"
+}
+
+> {%
+    client.global.set("mechanicId", response.body.id);
+%}

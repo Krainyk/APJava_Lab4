@@ -1,0 +1,185 @@
+### Negative: modify a completed order (409); run after 02-order-lifecycle.http
+POST {{baseUrl}}/api/orders/{{orderId}}/jobs
+Content-Type: application/json
+
+{
+  "description": "Forbidden after completion",
+  "partsPrice": 1,
+  "laborPrice": 1
+}
+
+### Create an empty order
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "carId": "{{carId}}"
+}
+
+> {%
+    client.global.set("emptyOrderId", response.body.id);
+%}
+
+### Diagnose the empty order
+POST {{baseUrl}}/api/orders/{{emptyOrderId}}/diagnose
+
+### Negative: approve an empty order (409)
+POST {{baseUrl}}/api/orders/{{emptyOrderId}}/approve
+
+### Create an order for the no-mechanic scenario
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "carId": "{{carId}}"
+}
+
+> {%
+    client.global.set("noMechanicOrderId", response.body.id);
+%}
+
+### Add a job
+POST {{baseUrl}}/api/orders/{{noMechanicOrderId}}/jobs
+Content-Type: application/json
+
+{
+  "description": "Starter repair",
+  "partsPrice": 80,
+  "laborPrice": 120
+}
+
+### Diagnose before approval
+POST {{baseUrl}}/api/orders/{{noMechanicOrderId}}/diagnose
+
+### Approve before attempting to start
+POST {{baseUrl}}/api/orders/{{noMechanicOrderId}}/approve
+
+### Negative: start work without an assigned mechanic (409)
+POST {{baseUrl}}/api/orders/{{noMechanicOrderId}}/start
+
+### Create an order that occupies the mechanic
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "carId": "{{carId}}"
+}
+
+> {%
+    client.global.set("busyOrderId", response.body.id);
+%}
+
+### Add a job to the busy order
+POST {{baseUrl}}/api/orders/{{busyOrderId}}/jobs
+Content-Type: application/json
+
+{
+  "description": "Active engine repair",
+  "partsPrice": 100,
+  "laborPrice": 100
+}
+
+### Diagnose the busy order
+POST {{baseUrl}}/api/orders/{{busyOrderId}}/diagnose
+
+### Approve the busy order
+POST {{baseUrl}}/api/orders/{{busyOrderId}}/approve
+
+### Assign the mechanic to the active order
+POST {{baseUrl}}/api/orders/{{busyOrderId}}/assign-mechanic
+Content-Type: application/json
+
+{
+  "mechanicId": "{{mechanicId}}"
+}
+
+### Start the active order
+POST {{baseUrl}}/api/orders/{{busyOrderId}}/start
+
+### Create a second order for the busy-mechanic scenario
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "carId": "{{carId}}"
+}
+
+> {%
+    client.global.set("secondOrderId", response.body.id);
+%}
+
+### Add a job to the second order
+POST {{baseUrl}}/api/orders/{{secondOrderId}}/jobs
+Content-Type: application/json
+
+{
+  "description": "Another engine repair",
+  "partsPrice": 100,
+  "laborPrice": 100
+}
+
+### Diagnose the second order
+POST {{baseUrl}}/api/orders/{{secondOrderId}}/diagnose
+
+### Approve the second order
+POST {{baseUrl}}/api/orders/{{secondOrderId}}/approve
+
+### Negative: assign a busy mechanic (409)
+POST {{baseUrl}}/api/orders/{{secondOrderId}}/assign-mechanic
+Content-Type: application/json
+
+{
+  "mechanicId": "{{mechanicId}}"
+}
+
+### Create an order to attempt an invalid transition
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "carId": "{{carId}}"
+}
+
+> {%
+    client.global.set("forbiddenOrderId", response.body.id);
+%}
+
+### Negative: start directly from CREATED (409)
+POST {{baseUrl}}/api/orders/{{forbiddenOrderId}}/start
+
+### Negative setup: create a car whose VIN will be duplicated
+POST {{baseUrl}}/api/cars
+Content-Type: application/json
+
+{
+  "vin": "LAB4-{{$random.uuid}}",
+  "brand": "Honda",
+  "model": "Civic",
+  "year": 2023,
+  "ownerId": "{{clientId}}"
+}
+
+> {%
+    client.global.set("duplicateVin", response.body.vin);
+%}
+
+### Negative: duplicate VIN (409)
+POST {{baseUrl}}/api/cars
+Content-Type: application/json
+
+{
+  "vin": "{{duplicateVin}}",
+  "brand": "Honda",
+  "model": "Civic",
+  "year": 2023,
+  "ownerId": "{{clientId}}"
+}
+
+### Negative: request validation error (400 with errors array)
+POST {{baseUrl}}/api/clients
+Content-Type: application/json
+
+{
+  "name": " ",
+  "phone": ""
+}

@@ -1,0 +1,60 @@
+### Create an order
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "carId": "{{carId}}"
+}
+
+> {%
+    client.global.set("orderId", response.body.id);
+%}
+
+### Add jobs as a transactional batch
+POST {{baseUrl}}/api/orders/{{orderId}}/jobs/batch
+Content-Type: application/json
+
+{
+  "jobs": [
+    {
+      "description": "Engine diagnostics",
+      "partsPrice": 500.00,
+      "laborPrice": 200.00
+    },
+    {
+      "description": "Oil change",
+      "partsPrice": 100.00,
+      "laborPrice": 50.00
+    }
+  ]
+}
+
+> {%
+    client.global.set("jobId", response.body.jobs[0].id);
+%}
+
+### Diagnose
+POST {{baseUrl}}/api/orders/{{orderId}}/diagnose
+
+### Approve
+POST {{baseUrl}}/api/orders/{{orderId}}/approve
+
+### Assign mechanic
+POST {{baseUrl}}/api/orders/{{orderId}}/assign-mechanic
+Content-Type: application/json
+
+{
+  "mechanicId": "{{mechanicId}}"
+}
+
+### Start work
+POST {{baseUrl}}/api/orders/{{orderId}}/start
+
+### Complete a job
+POST {{baseUrl}}/api/orders/{{orderId}}/jobs/{{jobId}}/complete
+
+### Complete order and calculate final price
+POST {{baseUrl}}/api/orders/{{orderId}}/complete
+
+### List completed orders
+GET {{baseUrl}}/api/orders?status=COMPLETED
