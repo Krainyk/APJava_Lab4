@@ -3,6 +3,7 @@ package service;
 import domain.Car;
 import domain.Client;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import repository.CarRepository;
 import repository.ClientRepository;
@@ -13,6 +14,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@Tag("unit")
 class CarServiceRegistryTest {
     private ClientRepository clientRepository;
     private CarRepository carRepository;

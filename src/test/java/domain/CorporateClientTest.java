@@ -1,6 +1,7 @@
 package domain;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -9,6 +10,7 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@Tag("unit")
 class CorporateClientTest {
     private CorporateClient client(BigDecimal parts, BigDecimal labor) {
         return new CorporateClient("Olena", "+380671234567", "Auto LLC", parts, labor);

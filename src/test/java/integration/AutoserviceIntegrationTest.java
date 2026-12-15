@@ -1,4 +1,4 @@
-package repository;
+package integration;
 
 import domain.Car;
 import domain.Client;
@@ -7,52 +7,30 @@ import domain.Mechanic;
 import domain.OrderStatus;
 import domain.RepairOrder;
 import domain.Specialization;
+import app.AutoserviceApplication;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.BeforeEach;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import service.CarServiceRegistry;
 import service.RepairOrderService;
 import service.RepairOrderService.JobRequest;
-import app.AutoserviceApplication;
+import repository.CarRepository;
+import repository.ClientRepository;
+import repository.MechanicRepository;
+import repository.RepairOrderRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(classes = {AutoserviceApplication.class})
+@Tag("integration")
+@SpringBootTest(classes = AutoserviceApplication.class)
 @Testcontainers
 @ActiveProfiles("test")
-class AutoserviceIntegrationTest {
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:18-alpine")
-            .withDatabaseName("autoservice")
-            .withUsername("autoservice")
-            .withPassword("autoservice");
-
-    @Autowired
-    private ClientRepository clientRepository;
-    @Autowired
-    private CarRepository carRepository;
-    @Autowired
-    private MechanicRepository mechanicRepository;
-    @Autowired
-    private RepairOrderRepository repairOrderRepository;
-    @Autowired
-    private RepairOrderService repairOrderService;
-    @Autowired
-    private CarServiceRegistry registry;
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
+class AutoserviceIntegrationTest extends IntegrationTestBase {
 
     private Car createCar(String vin) {
         Client client = clientRepository.save(new Client("Ivan", "+380501112233"));
@@ -85,7 +63,7 @@ class AutoserviceIntegrationTest {
 
         RepairOrder loaded = repairOrderService.getOrder(order.getId());
         assertEquals(OrderStatus.COMPLETED, loaded.getStatus());
-        assertNotNull(loaded.getFinalPrice());
+        assertEquals(0, loaded.getFinalPrice().compareTo(new BigDecimal("700.00")));
         assertNotNull(loaded.getCompletedAt());
     }
 
@@ -155,14 +133,5 @@ class AutoserviceIntegrationTest {
                 Integer.class);
         assertNotNull(tables);
         assertTrue(tables >= 5);
-    }
-
-    @BeforeEach
-    void cleanDatabase() {
-        jdbcTemplate.execute("delete from jobs");
-        jdbcTemplate.execute("delete from repair_orders");
-        jdbcTemplate.execute("delete from cars");
-        jdbcTemplate.execute("delete from mechanics");
-        jdbcTemplate.execute("delete from clients");
     }
 }

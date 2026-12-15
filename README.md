@@ -35,6 +35,16 @@ Validation errors and other API failures use RFC 9457 `ProblemDetail` responses.
 
 Open the files in `http/` in IntelliJ IDEA, select the `dev` environment, and run `01-registration.http`, `02-order-lifecycle.http`, then `03-negative.http` in order. The requests pass created IDs between calls and cover registration, the successful order lifecycle and price calculation, plus empty-order approval, starting without a mechanic, a busy mechanic, modifying a completed order, a forbidden transition, duplicate VIN, and request validation.
 
+## Testing
+
+Tests are split into three tag-selected levels:
+
+- **Unit** tests exercise domain rules, pricing, DTO validation, mapping, exception mapping, and Mockito-based services without a database: `mvn test -Dgroups=unit`.
+- **Integration** tests exercise services and MockMvc against PostgreSQL 18 in Testcontainers, applying the same Flyway migrations as the application: `mvn test -Dgroups=integration`. Docker must be running. Integration tests clean tables in foreign-key-safe order before each test.
+- **E2E** tests start the real HTTP server and use RestAssured against PostgreSQL 18 in Testcontainers: `mvn test -Dgroups=e2e`. Docker must be running. E2E tests use UUID-backed VINs so test data is unique.
+
+An E2E test's `@Transactional` transaction would not roll back server-side changes: the HTTP request is handled on a server thread using its own transaction/connection, while the test transaction is bound to the test thread.
+
 ## Design notes
 
 - Domain constructors and transitions enforce business invariants; services coordinate persistence and transactions.

@@ -14,17 +14,22 @@ import service.ResourceNotFoundException;
 
 import jakarta.validation.ConstraintViolationException;
 import java.util.List;
+import java.util.Map;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleInvalidArguments(MethodArgumentNotValidException exception) {
-        List<ValidationError> errors = exception.getBindingResult().getFieldErrors().stream()
-                .map(error -> new ValidationError(error.getField(), error.getDefaultMessage()))
-                .toList();
-        return badRequest("Request validation failed.", errors);
+    public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, "Request validation failed");
+        pd.setTitle("Bad Request");
+        pd.setProperty("errors", ex.getBindingResult().getFieldErrors().stream()
+                .map(e -> Map.of("field", e.getField(),
+                        "message", String.valueOf(e.getDefaultMessage())))
+                .toList());
+        return pd;
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

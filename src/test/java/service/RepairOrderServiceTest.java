@@ -8,6 +8,7 @@ import domain.OrderStatus;
 import domain.RepairOrder;
 import domain.Specialization;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import pricing.PriceCalculator;
 import repository.RepairOrderRepository;
@@ -20,6 +21,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@Tag("unit")
 class RepairOrderServiceTest {
 
     private RepairOrderRepository repository;
